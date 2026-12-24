@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MD ABU TAHER SUMON — PLP Library</title>
+<meta name="description" content="MD ABU TAHER SUMON-এর PLP ফাইল লাইব্রেরি — PixelLab PLP পোস্টার ডিজাইন খুঁজুন ও ডাউনলোড করুন।">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="header">
+  <button class="icon-btn" id="drawerBtn" aria-label="মেনু খুলুন">☰</button>
+  <a class="brand" href="#" aria-label="MD ABU TAHER SUMON PLP Library">
+    <span class="brand-name">MD ABU TAHER SUMON</span>
+    <span class="brand-sub">PLP LIBRARY</span>
+  </a>
+  <nav class="header-actions" aria-label="হেডার অ্যাকশন">
+    <button class="icon-btn" id="searchBtn" aria-label="খুঁজুন">🔍</button>
+    <button class="icon-btn" id="bookmarkBtn" aria-label="বুকমার্ক">🔖</button>
+    <button class="icon-btn" id="themeBtn" aria-label="ডার্ক মোড চালু বা বন্ধ করুন">🌙</button>
+  </nav>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer" aria-label="মেনু">
+  <div class="drawer-head">
+    <div>
+      <strong>সুমন গ্রাফিক্স</strong>
+      <small>MD ABU TAHER SUMON</small>
+    </div>
+    <button class="icon-btn" id="drawerClose" aria-label="মেনু বন্ধ করুন">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <a href="#" data-cat="all">🏠 <span>হোম</span></a>
+    <p class="drawer-label">ক্যাটাগরি</p>
+    <a href="#library" data-cat="সংবাদ">📰 <span>সংবাদ পোস্টার</span></a>
+    <a href="#library" data-cat="ইসলামিক">🌙 <span>ইসলামিক</span></a>
+    <a href="#library" data-cat="ব্যবসা">💼 <span>ব্যবসা</span></a>
+    <a href="#library" data-cat="জন্মদিন">🎂 <span>জন্মদিন</span></a>
+    <a href="#library" data-cat="অন্যান্য">✨ <span>অন্যান্য</span></a>
+    <p class="drawer-label">আমার</p>
+    <a href="#library" id="drawerBookmarks">🔖 <span>বুকমার্ক করা ফাইল</span></a>
+    <a href="#footer">ℹ️ <span>আমার সম্পর্কে</span></a>
+  </nav>
+</aside>
+
+<main>
+  <section class="hero">
+    <span class="orb orb1"></span><span class="orb orb2"></span><span class="orb orb3"></span>
+    <h1>Hey, Welcome to<br><span class="gradient-name" id="gradientName">Sumon Graphics</span></h1>
+    <svg class="swoosh" viewBox="0 0 320 24" aria-hidden="true"><path d="M6 16 C 90 4, 230 4, 314 12" fill="none" stroke="#e63946" stroke-width="6" stroke-linecap="round"/></svg>
+    <p>সুন্দর PixelLab PLP পোস্টার ডিজাইন খুঁজুন, প্রিভিউ দেখুন আর সহজে ডাউনলোড করুন — প্রিমিয়াম ডিজাইন, নিয়মিত আপডেট।</p>
+    <label class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="search" placeholder="PLP ফাইল খুঁজুন…" autocomplete="off">
+      <button id="searchClear" aria-label="সার্চ মুছুন">✕</button>
+    </label>
+    <div class="chips" id="chips" role="tablist" aria-label="ক্যাটাগরি">
+      <button class="chip active" data-cat="all">✅ সব PLP</button>
+      <button class="chip" data-cat="সংবাদ">📰 সংবাদ</button>
+      <button class="chip" data-cat="ইসলামিক">🌙 ইসলামিক</button>
+      <button class="chip" data-cat="ব্যবসা">💼 ব্যবসা</button>
+      <button class="chip" data-cat="জন্মদিন">🎂 জন্মদিন</button>
+      <button class="chip" data-cat="অন্যান্য">✨ অন্যান্য</button>
+    </div>
+  </section>
+
+  <section class="library" id="library">
+    <div class="library-head">
+      <h2 id="libraryTitle">সব PLP ফাইল</h2>
+      <span id="resultCount"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>কোনো ফাইল পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</p>
+    <nav class="pagination" id="pagination" aria-label="পেজ"></nav>
+  </section>
+</main>
+
+<footer class="footer" id="footer">
+  <div class="footer-grid">
+    <div>
+      <h3>Sumon Graphics</h3>
+      <a href="#">» হোম</a><a href="#library">» সব PLP</a><a href="#library">» প্রিমিয়াম</a>
+    </div>
+    <div>
+      <h3>ক্যাটাগরি</h3>
+      <a href="#library" data-cat="সংবাদ">» সংবাদ পোস্টার</a>
+      <a href="#library" data-cat="ইসলামিক">» ইসলামিক</a>
+      <a href="#library" data-cat="ব্যবসা">» ব্যবসা</a>
+    </div>
+    <div>
+      <h3>সাহায্য</h3>
+      <a href="#library">» কিভাবে ডাউনলোড করবেন</a>
+      <a href="#library">» PLP কিভাবে খুলবেন</a>
+    </div>
+    <div>
+      <h3>আমার সম্পর্কে</h3>
+      <p>MD ABU TAHER SUMON<br>ডিজিটাল মার্কেটিং ও AI ভিডিও</p>
+    </div>
+  </div>
+  <p class="copyright">© <span id="year"></span> MD ABU TAHER SUMON — সর্বস্বত্ব সংরক্ষিত</p>
+</footer>
+
+<nav class="bottom-nav" aria-label="মোবাইল মেনু">
+  <button class="active" data-nav="home"><span>🏠</span>হোম</button>
+  <button data-nav="search"><span>🔍</span>খুঁজুন</button>
+  <button data-nav="menu"><span>☰</span>মেনু</button>
+  <button data-nav="mode"><span>🌙</span>মোড</button>
+  <button data-nav="top"><span>↑</span>Top</button>
+</nav>
+
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="icon-btn modal-close" id="modalClose" aria-label="বন্ধ করুন">✕</button>
+    <div class="modal-art" id="modalArt"></div>
+    <h2 id="modalTitle"></h2>
+    <div class="meta-grid" id="modalMeta"></div>
+    <button class="download-btn" id="downloadBtn">⬇️ PLP ফাইল ডাউনলোড করুন</button>
+    <p class="sample-note" id="sampleNote"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
