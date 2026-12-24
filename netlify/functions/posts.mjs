@@ -34,7 +34,7 @@ const publicPost = (p) => ({
   id: p.id, title: p.title, cat: p.cat, fileName: p.fileName, size: p.size,
   date: p.date, views: p.views || 0, downloads: p.downloads || 0,
   preview: p.hasPreview ? `/api/posts?preview=${encodeURIComponent(p.id)}` : "",
-  download: `/api/posts?download=${encodeURIComponent(p.id)}`
+  download: p.fileUrl || `/api/posts?download=${encodeURIComponent(p.id)}`
 });
 function b64ToBytes(b64) {
   const bin = atob(String(b64 || "").replace(/^data:[^,]+,/, ""));
@@ -146,6 +146,10 @@ export default async (req) => {
       await store.set(`file:${post.id}`, bytes);
       post.fileName = clean(body.fileName, 120) || "file.plp";
       post.size = bytes.length;
+    } else if (body.fileUrl) {
+      post.fileUrl = clean(body.fileUrl, 500);
+      post.fileName = clean(body.fileName, 120) || "file.plp";
+      post.size = Number(body.size) || 0;
     } else if (action === "create") {
       return json({ error: "PLP ফাইল দিন" }, 400);
     }
