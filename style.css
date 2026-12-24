@@ -181,3 +181,5 @@ body.dark .card{border-color:#3d5680}
 .hero h1{font-size:clamp(24px,6vw,44px);line-height:1.25;white-space:nowrap}
 .hero p{font-size:15px;line-height:1.6}
 .gradient-name span{background:linear-gradient(90deg,#0066d6,#7c3aed,#db2777,#0066d6);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:letterWave 2.2s ease-in-out infinite,gradientMove 5s linear infinite}
+.pill{font-size:10px!important;padding:3px 7px!important;border-radius:999px!important;line-height:1.2}
+.bookmark{width:28px!important;height:28px!important;font-size:13px!important}
