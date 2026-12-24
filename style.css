@@ -155,3 +155,5 @@ body.dark .card{border-color:#3d5680}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,24px);z-index:95;background:#14213d;color:#fff;padding:13px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:all .35s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+[hidden]{display:none!important}
