@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অ্যাডমিন — MD ABU TAHER SUMON PLP</title>
+<link rel="stylesheet" href="style.css?v=3">
+<style>
+body{padding:16px 14px 50px}.wrap{max-width:980px;margin:auto}
+.card2{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin:16px 0;box-shadow:var(--shadow);animation:heroIn .6s ease both}
+h1{font-size:26px;color:var(--blue)}h2{margin-bottom:12px}
+label{display:block;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:13px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font:inherit}
+.btn{padding:13px 20px;border-radius:12px;color:#fff;font-weight:800;background:linear-gradient(90deg,#0066d6,#7c3aed);margin-top:14px;transition:transform .2s}
+.btn:active{transform:scale(.96)}.btn.red{background:linear-gradient(90deg,#dc2626,#f97316)}.btn.gray{background:#64748b}.btn.small{padding:8px 13px;margin:4px 4px 0 0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{text-align:center;background:var(--bg);border-radius:14px;padding:16px}.stat b{font-size:28px;color:var(--blue);display:block}
+.post{display:flex;gap:12px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:10px;margin:10px 0}
+.post img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#ddd}
+.post div{flex:1;min-width:0}.post small{color:var(--muted)}
+.catrow{display:flex;gap:8px;margin:8px 0}.catrow input{flex:1}
+#msg{font-weight:700;margin:10px 0;color:var(--blue)}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:21px}}
+</style></head><body><div class="wrap">
+<h1>অ্যাডমিন প্যানেল</h1><p>MD ABU TAHER SUMON — PLP Library</p>
+<div id="msg"></div>
+
+<section class="card2" id="loginBox">
+<h2>PIN দিয়ে ঢুকুন</h2>
+<label>অ্যাডমিন PIN</label>
+<input id="pin" type="password" inputmode="numeric" placeholder="PIN দিন">
+<button class="btn" id="loginBtn">ঢুকুন</button>
+<p style="margin-top:12px;color:var(--muted)">PIN বদলাতে Netlify → Site configuration → Environment variables → ADMIN_PIN বদলে আবার Deploy করুন।</p>
+</section>
+
+<div id="panel" hidden>
+<section class="card2"><h2>ড্যাশবোর্ড</h2>
+<div class="stats">
+<div class="stat"><b id="stPosts">0</b>মোট পোস্ট</div>
+<div class="stat"><b id="stViews">0</b>মোট ভিউ</div>
+<div class="stat"><b id="stDownloads">0</b>মোট ডাউনলোড</div>
+</div></section>
+
+<section class="card2"><h2 id="formTitle">নতুন PLP পোস্ট করুন</h2>
+<input type="hidden" id="editId">
+<label>শিরোনাম</label><input id="title" placeholder="যেমন: ঈদ মোবারক পোস্টার">
+<label>ক্যাটাগরি</label><select id="cat"></select>
+<label>PLP ফাইল (সর্বোচ্চ ৪ MB)</label><input id="plpFile" type="file" accept=".plp">
+<label>প্রিভিউ ছবি</label><input id="previewFile" type="file" accept="image/*">
+<img id="previewImg" style="max-width:180px;border-radius:12px;margin-top:10px;display:none">
+<br><button class="btn" id="saveBtn">পোস্ট করুন</button>
+<button class="btn gray" id="cancelEdit" hidden>বাতিল</button>
+</section>
+
+<section class="card2"><h2>আমার পোস্ট</h2>
+<input id="adminSearch" placeholder="পোস্ট খুঁজুন…">
+<select id="adminFilter" style="margin-top:10px"></select>
+<div id="postList"></div></section>
+
+<section class="card2"><h2>ক্যাটাগরি</h2>
+<div class="catrow"><input id="newCat" placeholder="নতুন ক্যাটাগরি"><button class="btn small" id="addCat">যোগ করুন</button></div>
+<div id="catList"></div></section>
+
+<section class="card2"><h2>ওয়েবসাইট সেটিংস</h2>
+<label>সাইটের নাম</label><input id="sSiteName">
+<label>হিরো নাম</label><input id="sHeroTitle">
+<label>হিরো লেখা</label><textarea id="sHeroText" rows="3"></textarea>
+<label>WhatsApp নম্বর</label><input id="sWhatsapp" placeholder="01XXXXXXXXX">
+<label>ইমেইল</label><input id="sEmail">
+<label>ফুটার লেখা</label><input id="sFooter">
+<button class="btn" id="saveSettings">সেটিংস সেভ করুন</button>
+</section>
+
+<button class="btn red" id="logoutBtn">লগআউট</button>
+<a class="btn gray" href="/" style="display:inline-block;text-decoration:none">ওয়েবসাইট দেখুন</a>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let PIN=sessionStorage.getItem("admin-pin")||"", posts=[], categories=[], settings={};
+const msg=t=>{$("#msg").textContent=t};
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-admin-pin":PIN,...(opts.headers||{})}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||"কাজ হয়নি");
+  return d;
+}
+const fileB64=f=>new Promise((res,rej)=>{if(!f)return res("");const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
+function renderCats(){
+  const opts=categories.map(c=>`<option>${c}</option>`).join("");
+  $("#cat").innerHTML=opts;
+  $("#adminFilter").innerHTML=`<option value="all">সব ক্যাটাগরি</option>`+opts;
+  $("#catList").innerHTML=categories.map(c=>`<div class="catrow"><input value="${c.replace(/"/g,"&quot;")}" data-old="${c.replace(/"/g,"&quot;")}">
+  <button class="btn small" data-rename>নাম বদল</button><button class="btn small red" data-delcat="${c.replace(/"/g,"&quot;")}">মুছুন</button></div>`).join("");
+}
+function renderPosts(){
+  const q=$("#adminSearch").value.toLowerCase(), f=$("#adminFilter").value;
+  const list=posts.filter(p=>(f==="all"||p.cat===f)&&p.title.toLowerCase().includes(q));
+  $("#stPosts").textContent=posts.length;
+  $("#stViews").textContent=posts.reduce((a,p)=>a+(p.views||0),0);
+  $("#stDownloads").textContent=posts.reduce((a,p)=>a+(p.downloads||0),0);
+  $("#postList").innerHTML=list.length?list.map(p=>`<div class="post">
+    ${p.preview?`<img src="${p.preview}">`:`<img alt="">`}
+    <div><b>${p.title}</b><br><small>${p.cat} • ${p.date} • 👁 ${p.views||0} • ⬇ ${p.downloads||0}</small></div>
+    <span><button class="btn small" data-edit="${p.id}">এডিট</button>
+    <button class="btn small red" data-del="${p.id}">মুছুন</button></span></div>`).join("")
+    :"<p>কোনো পোস্ট নেই।</p>";
+}
+function renderSettings(){
+  $("#sSiteName").value=settings.siteName||"";$("#sHeroTitle").value=settings.heroTitle||"";
+  $("#sHeroText").value=settings.heroText||"";$("#sWhatsapp").value=settings.whatsapp||"";
+  $("#sEmail").value=settings.email||"";$("#sFooter").value=settings.footerText||"";
+}
+async function load(){
+  const d=await api("/api/posts?admin=1");
+  posts=d.posts;categories=d.categories;settings=d.settings;
+  $("#loginBox").hidden=true;$("#panel").hidden=false;
+  renderCats();renderPosts();renderSettings();msg("স্বাগতম সুমন ✅");
+}
+$("#loginBtn").onclick=async()=>{PIN=$("#pin").value.trim();try{await load();sessionStorage.setItem("admin-pin",PIN)}catch(e){msg(e.message)}};
+$("#logoutBtn").onclick=()=>{sessionStorage.removeItem("admin-pin");location.reload()};
+$("#previewFile").onchange=e=>{const f=e.target.files[0];if(f){$("#previewImg").src=URL.createObjectURL(f);$("#previewImg").style.display="block"}};
+$("#saveBtn").onclick=async()=>{
+  try{
+    msg("আপলোড হচ্ছে…");
+    const plp=$("#plpFile").files[0], prev=$("#previewFile").files[0];
+    if(plp&&plp.size>4*1024*1024)throw new Error("ফাইল ৪ MB-এর বেশি");
+    const id=$("#editId").value;
+    await api("/api/posts",{method:"POST",body:JSON.stringify({
+      action:id?"update":"create",id,title:$("#title").value,cat:$("#cat").value,
+      fileName:plp?plp.name:"",fileBase64:await fileB64(plp),
+      previewType:prev?prev.type:"",previewBase64:await fileB64(prev)})});
+    msg(id?"পোস্ট আপডেট হয়েছে ✅":"পোস্ট হয়েছে ✅");
+    $("#editId").value="";$("#title").value="";$("#plpFile").value="";$("#previewFile").value="";
+    $("#formTitle").textContent="নতুন PLP পোস্ট করুন";$("#saveBtn").textContent="পোস্ট করুন";$("#cancelEdit").hidden=true;
+    await load();
+  }catch(e){msg(e.message)}
+};
+$("#cancelEdit").onclick=()=>location.reload();
+$("#adminSearch").oninput=renderPosts;$("#adminFilter").onchange=renderPosts;
+document.addEventListener("click",async e=>{
+  const del=e.target.closest("[data-del]"),ed=e.target.closest("[data-edit]"),
+        dc=e.target.closest("[data-delcat]"),rn=e.target.closest("[data-rename]");
+  try{
+    if(del&&confirm("এই পোস্ট মুছে ফেলবেন?")){await api("/api/posts?id="+encodeURIComponent(del.dataset.del),{method:"DELETE"});msg("মুছে ফেলা হয়েছে");await load()}
+    if(ed){const p=posts.find(x=>x.id===ed.dataset.edit);$("#editId").value=p.id;$("#title").value=p.title;$("#cat").value=p.cat;
+      $("#formTitle").textContent="পোস্ট এডিট করুন";$("#saveBtn").textContent="আপডেট করুন";$("#cancelEdit").hidden=false;window.scrollTo({top:0,behavior:"smooth"})}
+    if(dc&&confirm("ক্যাটাগরি মুছবেন?")){await api("/api/posts",{method:"POST",body:JSON.stringify({action:"category-delete",name:dc.dataset.delcat})});await load()}
+    if(rn){const input=rn.parentElement.querySelector("input");
+      await api("/api/posts",{method:"POST",body:JSON.stringify({action:"category-rename",from:input.dataset.old,to:input.value})});msg("ক্যাটাগরি বদল হয়েছে");await load()}
+  }catch(err){msg(err.message)}
+});
+$("#addCat").onclick=async()=>{try{await api("/api/posts",{method:"POST",body:JSON.stringify({action:"category-add",name:$("#newCat").value})});$("#newCat").value="";await load()}catch(e){msg(e.message)}};
+$("#saveSettings").onclick=async()=>{try{await api("/api/posts",{method:"POST",body:JSON.stringify({action:"settings",settings:{
+  siteName:$("#sSiteName").value,heroTitle:$("#sHeroTitle").value,heroText:$("#sHeroText").value,
+  whatsapp:$("#sWhatsapp").value,email:$("#sEmail").value,footerText:$("#sFooter").value}})});msg("সেটিংস সেভ হয়েছে ✅")}catch(e){msg(e.message)}};
+if(PIN)load().catch(()=>{});
+</script></body></html>

@@ -24,3 +24,11 @@
   for = "/*.js"
   [headers.values]
     Cache-Control = "public, max-age=3600"
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200

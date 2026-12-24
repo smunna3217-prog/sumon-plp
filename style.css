@@ -157,3 +157,24 @@ body.dark .card{border-color:#3d5680}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 [hidden]{display:none!important}
+
+/* Header name full + hero gradient fix + premium SVG icons */
+.brand-name{font-size:clamp(12.5px,3.6vw,17px);white-space:nowrap;overflow:visible;text-overflow:clip}
+.header{gap:6px;padding:10px 12px}.header-actions{gap:2px}
+.icon-btn{width:40px;height:40px;color:var(--text)}
+.icon-btn svg,.bottom-nav svg,.chip svg,.drawer-nav svg,.search-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.icon-btn:hover svg,.icon-btn:active svg{transform:scale(1.15) rotate(-5deg)}
+.gradient-name{color:#38bdf8}
+.gradient-name span{background:linear-gradient(90deg,#00d4c5,#38bdf8,#818cf8,#e879f9,#fb7185);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:letterWave 1.8s ease-in-out infinite,gradientMove 4s linear infinite;animation-delay:calc(var(--i)*.07s),0s}
+.chip{display:inline-flex;align-items:center;gap:7px}.chip svg{width:18px;height:18px}
+.chip.active svg{fill:rgba(255,255,255,.35)}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted)}
+.bottom-nav button.active{color:var(--blue)}
+.bottom-nav button.active svg{fill:rgba(0,102,214,.25);animation:iconBounce 1.6s ease-in-out infinite}
+.drawer-nav a svg{width:20px;height:20px;color:var(--blue)}
+.search-icon{display:grid;place-items:center;color:var(--blue)}
+.art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:slowZoom 8s ease-in-out infinite alternate}
+@keyframes slowZoom{from{transform:scale(1)}to{transform:scale(1.09)}}
+.art.has-img{padding:0}.art.has-img .art-title{position:absolute;left:10px;right:10px;bottom:12px}
+.contact-links{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.contact-links a{padding:10px 18px;border-radius:999px;background:linear-gradient(90deg,#0066d6,#7c3aed);color:#fff;font-weight:800}
