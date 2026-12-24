@@ -121,11 +121,24 @@ $("#saveBtn").onclick=async()=>{
   try{
     msg("আপলোড হচ্ছে…");
     const plp=$("#plpFile").files[0], prev=$("#previewFile").files[0];
-    if(plp&&plp.size>4*1024*1024)throw new Error("ফাইল ৪ MB-এর বেশি");
+    if(plp&&plp.size>50*1024*1024)throw new Error("ফাইল ৫০ MB-এর বেশি");
     const id=$("#editId").value;
+    let uploadId="",totalChunks=0;
+    if(plp){
+      uploadId=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+      const buf=new Uint8Array(await plp.arrayBuffer());
+      const CHUNK=2*1024*1024;
+      totalChunks=Math.ceil(buf.length/CHUNK);
+      for(let i=0;i<totalChunks;i++){
+        msg("আপলোড হচ্ছে… "+Math.round(i/totalChunks*100)+"%");
+        const part=buf.subarray(i*CHUNK,(i+1)*CHUNK);
+        let bin="";for(let j=0;j<part.length;j+=32768)bin+=String.fromCharCode.apply(null,part.subarray(j,j+32768));
+        await api("/api/posts",{method:"POST",body:JSON.stringify({action:"upload-chunk",uploadId,index:i,total:totalChunks,data:btoa(bin)})});
+      }
+    }
     await api("/api/posts",{method:"POST",body:JSON.stringify({
       action:id?"update":"create",id,title:$("#title").value,cat:$("#cat").value,
-      fileName:plp?plp.name:"",fileBase64:await fileB64(plp),
+      fileName:plp?plp.name:"",uploadId,totalChunks,
       previewType:prev?prev.type:"",previewBase64:await fileB64(prev)})});
     msg(id?"পোস্ট আপডেট হয়েছে ✅":"পোস্ট হয়েছে ✅");
     $("#editId").value="";$("#title").value="";$("#plpFile").value="";$("#previewFile").value="";
