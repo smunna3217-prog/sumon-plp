@@ -1,6 +1,6 @@
 import { getStore } from "@netlify/blobs";
 
-const MAX_FILE = 4 * 1024 * 1024;
+const MAX_FILE = 50 * 1024 * 1024;
 const DEFAULT_CATS = ["সংবাদ","ইসলামিক","ব্যবসা","জন্মদিন","অন্যান্য"];
 const DEFAULT_SETTINGS = {
   siteName: "MD ABU TAHER SUMON",
@@ -91,6 +91,18 @@ export default async (req) => {
 
   if (action === "verify") return json({ ok: true });
 
+  if (action === "upload-chunk") {
+    const uploadId = clean(body.uploadId, 60).replace(/[^a-zA-Z0-9_-]/g, "");
+    const index = Number(body.index), total = Number(body.total);
+    if (!uploadId || !Number.isInteger(index) || !Number.isInteger(total) || total < 1 || total > 40 || index < 0 || index >= total)
+      return json({ error: "ভুল আপলোড" }, 400);
+    let bytes;
+    try { bytes = b64ToBytes(body.data); } catch { return json({ error: "ফাইল পড়া যায়নি" }, 400); }
+    if (bytes.length > 3 * 1024 * 1024) return json({ error: "অংশটা বেশি বড়" }, 413);
+    await store.set(`chunk:${uploadId}:${index}`, bytes);
+    return json({ ok: true, index });
+  }
+
   if (action === "settings") {
     const s = body.settings || {};
     data.settings = {
@@ -139,10 +151,30 @@ export default async (req) => {
       data.posts.unshift(post);
     }
     post.title = title; post.cat = cat;
-    if (body.fileBase64) {
+    if (body.uploadId) {
+      const uploadId = clean(body.uploadId, 60).replace(/[^a-zA-Z0-9_-]/g, "");
+      const total = Number(body.totalChunks);
+      if (!uploadId || !Number.isInteger(total) || total < 1 || total > 40) return json({ error: "ভুল আপলোড" }, 400);
+      const parts = [];
+      let size = 0;
+      for (let i = 0; i < total; i++) {
+        const part = await store.get(`chunk:${uploadId}:${i}`, { type: "arrayBuffer" });
+        if (!part) return json({ error: "আপলোড অসম্পূর্ণ, আবার চেষ্টা করুন" }, 400);
+        parts.push(new Uint8Array(part)); size += part.byteLength;
+      }
+      if (size > MAX_FILE) return json({ error: "ফাইল ৫০ MB-এর বেশি" }, 413);
+      const bytes = new Uint8Array(size);
+      let off = 0;
+      for (const part of parts) { bytes.set(part, off); off += part.length; }
+      await store.set(`file:${post.id}`, bytes);
+      await Promise.allSettled(parts.map((_, i) => store.delete(`chunk:${uploadId}:${i}`)));
+      post.fileName = clean(body.fileName, 120) || "file.plp";
+      post.size = size;
+      delete post.fileUrl;
+    } else if (body.fileBase64) {
       let bytes;
       try { bytes = b64ToBytes(body.fileBase64); } catch { return json({ error: "ফাইল পড়া যায়নি" }, 400); }
-      if (bytes.length > MAX_FILE) return json({ error: "ফাইল ৪ MB-এর বেশি, ছোট ফাইল দিন" }, 413);
+      if (bytes.length > MAX_FILE) return json({ error: "ফাইল ৫০ MB-এর বেশি" }, 413);
       await store.set(`file:${post.id}`, bytes);
       post.fileName = clean(body.fileName, 120) || "file.plp";
       post.size = bytes.length;
