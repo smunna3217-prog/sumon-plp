@@ -190,3 +190,5 @@ body.dark .card{border-color:#3d5680}
 .chip{box-shadow:none!important}
 .chip.active{box-shadow:0 6px 16px rgba(0,102,214,.35)!important}
 .orb3{display:none!important}
+.card{padding:6px!important}
+.card .art{aspect-ratio:1;width:100%}

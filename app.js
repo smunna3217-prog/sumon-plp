@@ -78,8 +78,6 @@ function render() {
       </div>
       <button class="bookmark ${bookmarks.has(String(f.id)) ? "saved" : ""}" data-bookmark="${f.id}"
         aria-label="বুকমার্ক করুন">${bookmarks.has(String(f.id)) ? "🔖" : "🏷️"}</button>
-      <div class="card-meta"><strong>${f.title}</strong>
-      <small>${f.cat} • ${f.date} • ⬇ ${f.downloads}</small></div>
     </article>`).join("");
 
   empty.hidden = list.length > 0;
