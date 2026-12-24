@@ -187,3 +187,6 @@ body.dark .card{border-color:#3d5680}
 .footer h3{font-size:16px;white-space:nowrap}
 .footer a,.footer p{font-size:13px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .footer-grid{gap:18px}
+.chip{box-shadow:none!important}
+.chip.active{box-shadow:0 6px 16px rgba(0,102,214,.35)!important}
+.orb3{display:none!important}
