@@ -41,7 +41,7 @@ function artHTML(f, big = false) {
   const seed = String(f.id).split("").reduce((a,c)=>a+c.charCodeAt(0),0);
   if (f.preview) return `<div class="art has-img" style="--c1:#0066d6;--c2:#7c3aed;--dur:${dur}s;--shine:${shine}s;--d:${(seed % 6) * 0.14}s">
     <img class="art-img" src="${f.preview}" alt="${f.title}" loading="lazy">${bubbles}<span class="shine"></span>
-    <div class="art-title">${f.title}</div></div>`;
+</div>`;
   return `<div class="art" style="--c1:${f.c1};--c2:${f.c2};--dur:${dur}s;--shine:${shine}s;--d:${(seed % 6) * 0.14}s">
     ${bubbles}<span class="shine"></span>
     <div class="art-icon">${f.icon}</div>
