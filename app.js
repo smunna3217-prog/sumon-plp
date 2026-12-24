@@ -73,7 +73,7 @@ function render() {
       ${artHTML(f)}
       <div class="pills" style="--d:${(i % 5) * 0.2}s">
         <span class="pill">PLP</span>
-        <span class="pill">👁 ${f.views}</span>
+        <span class="pill">◉ ${f.views}</span>
         ${f.sample ? '<span class="pill sample">নমুনা</span>' : ""}
       </div>
       <button class="bookmark ${bookmarks.has(String(f.id)) ? "saved" : ""}" data-bookmark="${f.id}"
